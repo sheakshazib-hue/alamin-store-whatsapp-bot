@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"WhatsApp Business Cloud API bot for Alamin Store 2 (Narail) — ChatGPT replies in Bengali. Code only; no credentials included.","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"alamin-store-2-whatsapp-bot","scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}
