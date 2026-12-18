@@ -328,7 +328,7 @@ async function askOpenAI(waId, userText, isFirst) {
       body: JSON.stringify({
         model: OPENAI_MODEL,
         temperature: 0.3,
-        max_tokens: 300,
+        max_completion_tokens: 300,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           ...history,
