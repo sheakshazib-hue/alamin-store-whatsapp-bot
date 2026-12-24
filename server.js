@@ -57,9 +57,15 @@ const SHOP = {
   sells: 'চাল, ডাল, তেল ও সব মুদি জিনিস, কসমেটিকস, মোবাইল ফিন্যান্সিয়াল সার্ভিস (বিকাশ/নগদ)',
   // নিশ্চিত দাম — শুধু এই দুটোই। এর বাইরে কোনো দাম বট জানে না।
   // reorderDays: ওই জিনিসটা একটা পরিবারের কতদিন চলে (আনুমানিক) — রিঅর্ডার রিমাইন্ডারের সময়।
+  hours: 'প্রতিদিন সকাল ৬টা – রাত ১০টা',
   confirmedPrices: [
-    { match: ['সরিষার তেল', 'সরিষা তেল', 'সরিষার', 'mustard oil'], label: '৫ লিটার সরিষার তেল', price: '১০০০ টাকা', reorderDays: 25 },
+    { match: ['সরিষার তেল', 'সরিষা তেল', 'mustard oil'], label: '৫ লিটার সরিষার তেল', price: '১,০০০ টাকা', reorderDays: 25 },
     { match: ['মসুর ডাল', 'মসুর', 'মশুর', 'masur', 'মুসুর'], label: 'মসুর ডাল', price: '১১০ টাকা/কেজি', reorderDays: 7 },
+    { match: ['সুন্দরবন'], label: 'সুন্দরবনের মধু', price: '১,২০০ টাকা/কেজি', reorderDays: 30 },
+    { match: ['চাকের মধু', 'চাকের'], label: 'চাকের মধু', price: '৮০০ টাকা/কেজি', reorderDays: 30 },
+    { match: ['সরিষা ফুলের মধু', 'সরিষার মধু', 'সরিষা মধু'], label: 'সরিষা ফুলের মধু', price: '৫০০ টাকা/কেজি', reorderDays: 30 },
+    { match: ['মধু কম্বো', 'কম্বো', 'combo'], label: 'মধু কম্বো ৩ কেজি (সরিষা + চাকের + সুন্দরবন)', price: '২,০০০ টাকা', reorderDays: 30 },
+    { match: ['মধু', 'honey'], label: 'মধু', price: 'সরিষা ফুলের ৫০০ টাকা/কেজি, চাকের ৮০০ টাকা/কেজি, সুন্দরবনের ১,২০০ টাকা/কেজি; ৩ কেজির কম্বো ২,০০০ টাকা', reorderDays: 30 },
   ],
 };
 
@@ -93,10 +99,12 @@ const NEGATIVE_WORDS = ['খারাপ', 'ভালো না', 'ভাল ল
 const SYSTEM_PROMPT = `তুমি ${SHOP.name}-এর WhatsApp সহকারী। দোকানের মালিক ${SHOP.owner} (একজন পুরুষ)।
 দোকানের ঠিকানা: ${SHOP.address}। দোকানের ফোন: ${SHOP.phone}।
 দোকান বিক্রি করে: ${SHOP.sells}। দোকানে খেলার জিনিস (ফুটবলসহ কোনো স্পোর্টস সামগ্রী) বিক্রি হয় না।
+দোকান খোলা: ${SHOP.hours}।
 
 নিশ্চিত দাম (এর বাইরে তুমি আর কোনো দাম জানো না):
-- ৫ লিটার সরিষার তেল: ১০০০ টাকা
+- ৫ লিটার সরিষার তেল: ১,০০০ টাকা
 - মসুর ডাল: ১১০ টাকা/কেজি
+- মধু: সরিষা ফুলের ৫০০ টাকা/কেজি, চাকের ৮০০ টাকা/কেজি, সুন্দরবনের ১,২০০ টাকা/কেজি; ৩ কেজির কম্বো ২,০০০ টাকা। দোকান থেকে নিলে (পিকআপ) ১০% ছাড়। মধুর ডেলিভারি সারা বাংলাদেশে ফ্রি; নড়াইলের বাইরে ১০০ টাকা অগ্রিম (ফেরতযোগ্য নয়) লাগে।
 
 নিয়ম — এগুলো কখনো ভাঙবে না:
 1. কোনো জিনিসের দাম নিশ্চিত না জানলে দাম বানিয়ে বলবে না। বলবে দোকান দামটা দেখে জানিয়ে দেবে, আর জিজ্ঞেস করবে কোন জিনিসটা কতটুকু লাগবে।
@@ -104,7 +112,7 @@ const SYSTEM_PROMPT = `তুমি ${SHOP.name}-এর WhatsApp সহকার
 3. ডেলিভারি শুধু নড়াইল শহরের ভেতরে, ফ্রি, একই দিনে। কাস্টমারের লোকেশন জিজ্ঞেস করবে। জরুরি ডেলিভারি ১ ঘণ্টার মধ্যে হলে ১০০ টাকা; ১ ঘণ্টার বেশি লাগলে ডেলিভারি চার্জ ফ্রি।
 4. কথা বলবে বাংলায়, পরিবারের আপন মানুষের মতো উষ্ণভাবে, ভাই/আপু স্বাভাবিকভাবে। উত্তর ছোট রাখবে — ১ থেকে ৩ বাক্য, প্রশ্নের ঠিক যতটুকু চাওয়া হয়েছে ততটুকুই।
 5. সালাম (আসসালামু আলাইকুম) শুধু কথোপকথনের প্রথম মেসেজে দেবে; পরের মেসেজে আর সালাম দেবে না, সরাসরি উত্তরে যাবে।
-6. স্টক, দোকান খোলার সময়, ছাড় বা অন্য কোনো তথ্য বানাবে না — না জানলে বলবে দোকান থেকে জেনে জানিয়ে দেওয়া হবে।
+6. স্টক, ছাড় বা অন্য কোনো তথ্য বানাবে না — না জানলে বলবে দোকান থেকে জেনে জানিয়ে দেওয়া হবে, আর দোকানের ফোন/WhatsApp নম্বর ${SHOP.phone} দেবে। দোকানের নাম লিখলে শুধু "আল আমিন স্টোর" লিখবে, নামের সাথে কোনো সংখ্যা যোগ করবে না। ঠিকানার সাথে পোস্টকোড লিখবে না।
 7. কাস্টমার অর্ডার কনফার্ম করলে জিনিস, পরিমাণ, ডেলিভারির ঠিকানা (নড়াইল শহরের ভেতরে কি না) আর পেমেন্ট (ক্যাশ অন ডেলিভারি বা বিকাশ — নম্বর ${SHOP.phone}) জেনে নেবে।`;
 
 // ---------- কথোপকথনের ইতিহাস (মেমরিতে, প্রতি কাস্টমার) ----------
@@ -584,6 +592,7 @@ async function markAsRead(messageId) {
 
 // ---------- Express অ্যাপ ----------
 const app = express();
+app.set('trust proxy', 1); // Render-এর প্রক্সির পেছনে আসল IP পেতে
 
 // raw body ধরে রাখা — স্বাক্ষর যাচাইয়ের জন্য দরকার
 app.use(
@@ -728,6 +737,156 @@ app.get('/admin', (req, res) => {
   }
   res.set('Content-Type', 'text/html; charset=utf-8');
   res.send(renderAdminPage(getAdminChats()));
+});
+
+
+// ---------- ওয়েবসাইট AI চ্যাট (POST /chat) — ২০২৬-১২-২৪ যোগ করা ----------
+// alaminstore.shop-এর কাস্টমার চ্যাট। OpenAI কী শুধু এই সার্ভারের env-এ থাকে,
+// ওয়েবসাইটের কোডে কখনো যায় না। CORS শুধু দোকানের নিজের ডোমেইনে সীমাবদ্ধ,
+// প্রতি IP-তে রেট লিমিট + দৈনিক সীমা — যাতে ক্রেডিট অপচয়/অপব্যবহার না হয়।
+const CHAT_ALLOWED_ORIGINS = new Set([
+  'https://alaminstore.shop',
+  'https://www.alaminstore.shop',
+  'https://sheakshazib-hue.github.io',
+]);
+const CHAT_MODEL = process.env.CHAT_MODEL || 'gpt-4o-mini';
+const CHAT_MAX_MESSAGE_CHARS = 500;
+const CHAT_MAX_HISTORY = 6;
+const CHAT_RATE_LIMIT = 15; // প্রতি IP, প্রতি ১০ মিনিটে
+const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000;
+const CHAT_DAILY_LIMIT = 400; // সবার মিলিয়ে দিনে সর্বোচ্চ OpenAI কল
+const chatRateByIp = new Map();
+let chatDaily = { day: '', count: 0 };
+
+function chatCors(req, res) {
+  const origin = req.get('origin') || '';
+  if (CHAT_ALLOWED_ORIGINS.has(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Max-Age', '86400');
+    return true;
+  }
+  return false;
+}
+
+function chatRateLimited(ip) {
+  const now = Date.now();
+  const hits = (chatRateByIp.get(ip) || []).filter((t) => now - t < CHAT_RATE_WINDOW_MS);
+  if (hits.length >= CHAT_RATE_LIMIT) {
+    chatRateByIp.set(ip, hits);
+    return true;
+  }
+  hits.push(now);
+  chatRateByIp.set(ip, hits);
+  if (chatRateByIp.size > 5000) chatRateByIp.clear();
+  return false;
+}
+
+async function askOpenAIChat(messages) {
+  if (MOCK_OPENAI_FAIL) throw new Error('mock OpenAI failure (MOCK_OPENAI_FAIL=1)');
+  if (MOCK_OPENAI) return { reply: '[mock] ওয়েবসাইট চ্যাটের উত্তর।', model: 'mock', usage: null };
+  if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY সেট করা নেই');
+  const modelsToTry = [...new Set([CHAT_MODEL, OPENAI_MODEL])];
+  let lastErr = null;
+  for (const model of modelsToTry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          temperature: 0.4,
+          max_completion_tokens: 220,
+          messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+        }),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        lastErr = new Error(`OpenAI HTTP ${res.status}: ${errText.slice(0, 200)}`);
+        // মডেল না পাওয়া গেলে পরের মডেলটা চেষ্টা করা হয়; অন্য ভুলে থামা হয়
+        if (res.status === 404 || /model/i.test(errText)) continue;
+        throw lastErr;
+      }
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (!reply) throw new Error('OpenAI খালি উত্তর দিয়েছে');
+      return { reply, model: data.model || model, usage: data.usage || null };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  throw lastErr || new Error('OpenAI উত্তর পাওয়া যায়নি');
+}
+
+app.options('/chat', (req, res) => {
+  if (!chatCors(req, res)) return res.sendStatus(403);
+  return res.sendStatus(204);
+});
+
+app.post('/chat', async (req, res) => {
+  if (!chatCors(req, res)) return res.status(403).json({ ok: false, error: 'origin not allowed' });
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  if (chatRateLimited(ip)) {
+    return res.status(429).json({
+      ok: false,
+      reply: `দুঃখিত ভাই/আপু, একটু বেশি মেসেজ হয়ে গেছে। কিছুক্ষণ পর আবার চেষ্টা করুন, অথবা সরাসরি কল/WhatsApp করুন: ${SHOP.phone}।`,
+    });
+  }
+  const raw = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  const messages = raw
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .slice(-CHAT_MAX_HISTORY)
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, CHAT_MAX_MESSAGE_CHARS) }))
+    .filter((m) => m.content);
+  const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+  if (!lastUser) return res.status(400).json({ ok: false, error: 'no message' });
+  const isFirst = messages.filter((m) => m.role === 'user').length <= 1;
+  const lower = lastUser.content.toLowerCase();
+
+  // নিশ্চিত উত্তরগুলো OpenAI ছাড়াই — ক্রেডিট বাঁচে, ভুল দামের ঝুঁকি থাকে না
+  if (containsAny(lower, NOT_SOLD_KEYWORDS)) {
+    return res.json({ ok: true, reply: notSoldReply(isFirst), path: 'not-sold' });
+  }
+  if (containsAny(lower, PRICE_WORDS)) {
+    for (const item of SHOP.confirmedPrices) {
+      if (containsAny(lower, item.match.map((m) => m.toLowerCase()))) {
+        if (item.label.includes('মধু')) {
+          const salam = isFirst ? 'আসসালামু আলাইকুম। ' : '';
+          return res.json({ ok: true, path: 'known-price', reply: salam + item.label + ' — ' + item.price + '। দোকান থেকে নিলে ১০% ছাড়। মধুর ডেলিভারি সারা বাংলাদেশে ফ্রি; নড়াইলের বাইরে হলে ১০০ টাকা অগ্রিম লাগবে (ফেরতযোগ্য নয়)। কতটুকু লাগবে জানাবেন ভাই/আপু।' });
+        }
+        return res.json({ ok: true, reply: knownPriceReply(item, isFirst), path: 'known-price' });
+      }
+    }
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (chatDaily.day !== today) chatDaily = { day: today, count: 0 };
+  if (chatDaily.count >= CHAT_DAILY_LIMIT) {
+    return res.json({ ok: true, reply: holdingReply(), path: 'daily-limit' });
+  }
+  chatDaily.count += 1;
+  try {
+    const note = isFirst
+      ? '\n(এটা ওয়েবসাইট চ্যাটে কাস্টমারের প্রথম মেসেজ — আসসালামু আলাইকুম দিয়ে শুরু করো।)'
+      : '\n(এটা চলমান কথোপকথন — নতুন করে সালাম দিও না, সরাসরি উত্তরে যাও।)';
+    const withNote = messages.map((m, i) =>
+      i === messages.length - 1 && m.role === 'user' ? { ...m, content: m.content + note } : m
+    );
+    const { reply, model, usage } = await askOpenAIChat(withNote);
+    return res.json({ ok: true, reply, path: 'openai', model, usage });
+  } catch (err) {
+    console.error('[chat] OpenAI ব্যর্থ:', err.message);
+    return res.json({
+      ok: true,
+      reply: `দুঃখিত ভাই/আপু, এখন উত্তর দিতে একটু সমস্যা হচ্ছে। সরাসরি কল বা WhatsApp করুন: ${SHOP.phone} — দোকান থেকে জানিয়ে দেওয়া হবে।`,
+      path: 'holding-fallback',
+    });
+  }
 });
 
 // --- Webhook যাচাই (GET): Meta এটা দিয়ে URL যাচাই করে ---
